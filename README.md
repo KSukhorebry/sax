@@ -1,93 +1,309 @@
-# SaxBerd
+# saxberd — Webhook Order Notification System
 
+Автоматическая обработка заказов из Tilda с уведомлениями по email и Telegram, с поддержкой Google Sheets для доп. данных.
 
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## Архитектура
 
 ```
-cd existing_repo
-git remote add origin https://git.kit-app.ru/Smoker/saxberd.git
-git branch -M master
-git push -uf origin master
+Tilda Webhook
+    ↓ (HMAC verify)
+/webhook/tilda (main.py)
+    ↓
+[Parse order]
+    ↓
+[Fetch Google Sheets] (sources/google_sheets_client.py)
+    ↓
+[Format message] (formatters/message_formatter.py)
+    ↓
+[Send Email] (senders/email_sender.py)
+[Send Telegram] (senders/telegram_sender.py)
+    ↓
+Return status
 ```
 
-## Integrate with your tools
+## Структура проекта
 
-- [ ] [Set up project integrations](https://git.kit-app.ru/Smoker/saxberd/-/settings/integrations)
+```
+saxberd/
+├── main.py                          # FastAPI приложение с webhook endpoint
+├── requirements.txt                 # Python зависимости
+├── docker-compose.yml               # Docker Compose конфигурация
+├── Dockerfile                       # Образ для контейнера
+├── templates/
+│   └── email_order.txt             # Jinja2 шаблон для email заказа
+├── sources/
+│   ├── __init__.py
+│   └── google_sheets_client.py     # Клиент для Google Sheets API
+├── senders/
+│   ├── __init__.py
+│   ├── email_sender.py             # Отправка по SMTP
+│   └── telegram_sender.py          # Отправка в Telegram Bot API
+├── formatters/
+│   ├── __init__.py
+│   └── message_formatter.py        # Форматирование Jinja2 templates
+└── tests/
+    ├── test_google_sheets_client.py
+    ├── test_message_formatter.py
+    ├── test_email_sender.py
+    ├── test_telegram_sender.py
+    └── test_tilda_webhook.py
+```
 
-## Collaborate with your team
+## Установка и запуск
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Локально (с virtualenv)
 
-## Test and Deploy
+```bash
+# 1. Создать и активировать virtualenv
+python3 -m venv .venv
+source .venv/bin/activate  # или .venv\Scripts\activate на Windows
 
-Use the built-in continuous integration in GitLab.
+# 2. Установить зависимости
+pip install -r requirements.txt
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+# 3. Запустить приложение
+uvicorn main:app --host 0.0.0.0 --port 8000
 
-***
+# 4. Запустить тесты
+pytest tests/ -xvs
+```
 
-# Editing this README
+### Docker Compose
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+```bash
+# Собрать и запустить контейнер
+docker compose up --build
 
-## Suggestions for a good README
+# Открыть в браузере
+http://localhost:8000
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Конфигурация
 
-## Name
-Choose a self-explaining name for your project.
+### Быстрый старт
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+```bash
+# 1. Скопируй шаблон конфигурации
+cp .env.example .env
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+# 2. Заполни необходимые переменные окружения
+nano .env
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+# 3. Проверь статус конфигурации
+python config_tool.py status
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Детальное описание
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Смотри [CONFIGURATION.md](CONFIGURATION.md) для полного руководства по:
+- Всем переменным окружения
+- Как получить учетные данные для Google Sheets, Telegram, Gmail
+- Telegram логированию (мониторинг ошибок в реальном времени)
+- Примеры конфигурации для development/production
+- Примеры конфигурации для различных окружений
+- Хранение секретов и безопасность
+- Диагностика проблем конфигурации
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Утилита конфигурации
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```bash
+# Показать статус всех модулей
+python config_tool.py status
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+# Показать все параметры (с скрытыми секретами)
+python config_tool.py config
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+# Валидировать конфигурацию
+python config_tool.py validate
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+# Показать справку
+python config_tool.py help
+```
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+## API Endpoints
 
-## License
-For open source projects, say how it is licensed.
+### GET `/`
+Проверка статуса приложения.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+**Response:**
+```json
+{"message": "saxberd — placeholder app"}
+```
+
+### POST `/webhook/tilda`
+Получение и обработка заказа из Tilda.
+
+**Headers:**
+```
+X-Tilda-Signature: <HMAC-SHA256 hash>  # Опционально (если TILDA_SECRET)
+Content-Type: application/json
+```
+
+**Body (пример):**
+```json
+{
+  "order": {
+    "id": 789,
+    "status": "confirmed",
+    "created_at": "2026-02-16",
+    "total": 5000,
+    "customer_name": "John Doe",
+    "customer_email": "john@example.com",
+    "customer_phone": "+79991234567",
+    "items": [
+      {"name": "Product A", "quantity": 2, "price": 2000, "total": 4000}
+    ],
+    "comment": "Please deliver after 18:00"
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "status": "ok",
+  "formatted": true,
+  "sent": {
+    "email": true,
+    "telegram": true
+  }
+}
+```
+
+## Модули
+
+### `sources.google_sheets_client.GoogleSheetsClient`
+Чтение данных из Google Sheets.
+
+```python
+from sources.google_sheets_client import GoogleSheetsClient
+
+client = GoogleSheetsClient()
+rows = client.get_rows_as_dicts(
+    spreadsheet_id="...",
+    range_name="Sheet1!A:D",
+    has_header=True
+)
+```
+
+### `formatters.message_formatter.MessageFormatter`
+Форматирование сообщений через Jinja2.
+
+```python
+from formatters.message_formatter import MessageFormatter
+
+formatter = MessageFormatter()
+result = formatter.format_plain_text(
+    template_name="email_order.txt",
+    context={"order_id": 123, ...}
+)
+```
+
+### `senders.email_sender.EmailSender`
+Отправка email по SMTP.
+
+```python
+from senders.email_sender import EmailSender
+
+sender = EmailSender()
+success = sender.send_email(
+    to_email="recipient@example.com",
+    subject="Заказ #123",
+    body="...",
+    is_html=False
+)
+```
+
+### `senders.telegram_sender.TelegramSender`
+Отправка сообщений в Telegram.
+
+```python
+from senders.telegram_sender import TelegramSender
+
+sender = TelegramSender()
+success = sender.send_message_sync(
+    chat_id="1234567890",
+    text="Заказ #123 подтвержден"
+)
+```
+
+## Примеры использования
+
+### 1. Тестирование webhook локально
+
+```bash
+curl -X POST http://localhost:8000/webhook/tilda \
+  -H "Content-Type: application/json" \
+  -d '{
+    "order": {
+      "id": 123,
+      "customer_email": "test@example.com",
+      "customer_name": "Test User",
+      "total": 1000,
+      "items": [{"name": "Item", "quantity": 1, "price": 1000}]
+    }
+  }'
+```
+
+### 2. С HMAC подписью
+
+```bash
+# Подписать payload
+PAYLOAD='{"order":{"id":123}}'
+SIGNATURE=$(echo -n "$PAYLOAD" | openssl dgst -sha256 -hmac "secret-key" -hex | cut -d' ' -f2)
+
+curl -X POST http://localhost:8000/webhook/tilda \
+  -H "Content-Type: application/json" \
+  -H "X-Tilda-Signature: $SIGNATURE" \
+  -d "$PAYLOAD"
+```
+
+### 3. Настройка Tilda webhook
+
+1. Перейти в админ Tilda
+2. Параметры → Вебхуки
+3. Добавить webhook:
+   - URL: `https://your-domain.com/webhook/tilda`
+   - События: заказы
+   - Метод: POST
+
+## Тестирование
+
+```bash
+# Запустить все тесты
+pytest tests/ -xvs
+
+# Запустить с покрытием
+pytest tests/ --cov=. --cov-report=html
+
+# Запустить конкретный тест
+pytest tests/test_tilda_webhook.py::test_tilda_webhook_no_secret -v
+```
+
+## Особенности
+
+- ✅ HMAC-SHA256 верификация Tilda webhook
+- ✅ Интеграция с Google Sheets для доп. данных
+- ✅ Форматирование сообщений через Jinja2 шаблоны
+- ✅ Отправка по email (SMTP)
+- ✅ Отправка в Telegram Bot API
+- ✅ Docker поддержка (Compose)
+- ✅ Полное покрытие unit тестами (24 теста)
+- ✅ Логирование всех операций
+
+## Дальнейшие улучшения
+
+- [ ] Поддержка VK API для отправки сообщений
+- [ ] Очередь задач (Celery + Redis)
+- [ ] Сохранение заказов в БД
+- [ ] Web UI для управления
+- [ ] SMS отправка (Twilio/AWS SNS)
+- [ ] Webhook для других платформ (Shopify, WooCommerce)
+
+## Лицензия
+
+MIT
+
+## Контакты
+
+Для вопросов и предложений создавайте issues в репозитории.

@@ -1,0 +1,26 @@
+Заказ #{{ order_id }}
+======================
+
+Статус: {{ status }}
+Дата: {{ date }}
+Сумма: {{ total }} руб.
+
+Клиент
+------
+Имя: {{ customer_name }}
+Email: {{ customer_email }}
+Телефон: {{ customer_phone }}
+
+Позиции
+-------
+{% for item in items %}
+{{ loop.index }}. {{ item.name }} x {{ item.quantity }}
+   Цена: {{ item.price }} руб. = {{ item.total }} руб.
+{% endfor %}
+
+Комментарий
+-----------
+{% if comment %}{{ comment }}{% else %}(нет комментариев){% endif %}
+
+---
+Письмо автоматическое. Не отвечайте на него.
