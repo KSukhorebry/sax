@@ -1,0 +1,14 @@
+stages:
+  - deploy
+
+build_and_deploy_saxberd:
+  stage: deploy
+  tags:
+    - deploy
+  only:
+    - master
+  script:
+    - docker compose up -d --build
+    - sleep 3
+    - docker compose exec saxberdweb python manage.py migrate
+    - docker compose exec saxberdweb python manage.py collectstatic --noinput
