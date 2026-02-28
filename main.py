@@ -4,6 +4,7 @@ import hmac
 import hashlib
 import logging
 from config import get_config
+from codecs import decode
 from sources.google_sheets_client import GoogleSheetsClient
 from formatters.message_formatter import MessageFormatter
 from senders.email_sender import EmailSender
