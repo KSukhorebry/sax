@@ -53,7 +53,8 @@ async def tilda_webhook(request: Request, x_tilda_signature: str = Header(None))
     при успехе.
     """
     body = await request.body()
-
+    print(body)
+    return
     # Проверка HMAC подписи если секрет настроен
     if config.TILDA_SECRET:
         if not x_tilda_signature:
