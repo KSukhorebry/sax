@@ -22,7 +22,7 @@ class GoogleSheetsClient:
                 или используется env GOOGLE_CREDENTIALS_JSON.
         """
         self.credentials_path = (
-            credentials_path or os.getenv("GOOGLE_CREDENTIALS_PATH", "https://docs.google.com/spreadsheets/d/1se9L4vAhbVQKwafj8QH3mjIYlqjCJmpgXsGWN6cU9cg")
+            credentials_path or os.getenv("GOOGLE_CREDENTIALS_PATH", "https://docs.google.com/spreadsheets/d/1se9L4vAhbVQKwafj8QH3mjIYlqjCJmpgXsGWN6cU9cg/edit?gid=0#gid=0")
         )
         self.credentials = None
         self.service = None
