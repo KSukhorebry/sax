@@ -42,6 +42,7 @@ def read_root():
 
 @app.post("/webhook/tilda")
 async def tilda_webhook(request: Request, x_tilda_signature: str = Header(None)):
+    logger.info("start")
     """Получить callback вебхук от Tilda.
 
     Если установлена `TILDA_SECRET` в переменных окружения, проверяет
@@ -53,8 +54,8 @@ async def tilda_webhook(request: Request, x_tilda_signature: str = Header(None))
     при успехе.
     """
     body = await request.body()
-    print(body)
-    return
+    logger.info(body)
+
     # Проверка HMAC подписи если секрет настроен
     if config.TILDA_SECRET:
         if not x_tilda_signature:
