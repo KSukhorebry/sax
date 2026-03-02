@@ -32,8 +32,7 @@ class GoogleSheetsClient:
         """Инициализация credentials и service при первом использовании."""
         if self._initialized:
             return True
-
-        if not self.credentials_path and not os.getenv("GOOGLE_CREDENTIALS_JSON"):
+        if not self.credentials_path and not os.getenv("GOOGLE_CREDENTIALS_JSON", "servuce_account.json"):
             logger.warning("Учетные данные Google не настроены")
             return False
 
