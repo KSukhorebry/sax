@@ -13,58 +13,58 @@ class GoogleSheetsClient:
 
     SCOPES = ["https://www.googleapis.com/auth/spreadsheets.readonly"]
 
-    def __init__(self, credentials_path: Optional[str] = None):
-        """Инициализация клиента Google Sheets.
+    # def __init__(self, credentials_path: Optional[str] = None):
+    #     """Инициализация клиента Google Sheets.
 
-        Args:
-            credentials_path: Путь к файлу service account JSON.
-                Если не указан, пытается прочитать из env GOOGLE_CREDENTIALS_PATH
-                или используется env GOOGLE_CREDENTIALS_JSON.
-        """
-        self.credentials_path = (
-            credentials_path or os.getenv("GOOGLE_CREDENTIALS_PATH")
-        )
-        self.credentials = None
-        self.service = None
-        self._initialized = False
+    #     Args:
+    #         credentials_path: Путь к файлу service account JSON.
+    #             Если не указан, пытается прочитать из env GOOGLE_CREDENTIALS_PATH
+    #             или используется env GOOGLE_CREDENTIALS_JSON.
+    #     """
+    #     self.credentials_path = (
+    #         credentials_path or os.getenv("GOOGLE_CREDENTIALS_PATH")
+    #     )
+    #     self.credentials = None
+    #     self.service = None
+    #     self._initialized = False
 
-    def _ensure_initialized(self) -> bool:
-        """Инициализация credentials и service при первом использовании."""
-        if self._initialized:
-            return True
+    # def _ensure_initialized(self) -> bool:
+    #     """Инициализация credentials и service при первом использовании."""
+    #     if self._initialized:
+    #         return True
 
-        if not self.credentials_path and not os.getenv("GOOGLE_CREDENTIALS_JSON"):
-            logger.warning("Учетные данные Google не настроены")
-            return False
+    #     if not self.credentials_path and not os.getenv("GOOGLE_CREDENTIALS_JSON"):
+    #         logger.warning("Учетные данные Google не настроены")
+    #         return False
 
-        try:
-            if self.credentials_path:
-                self.credentials = Credentials.from_service_account_file(
-                    self.credentials_path, scopes=self.SCOPES
-                )
-            else:
-                import json
-                import tempfile
+    #     try:
+    #         if self.credentials_path:
+    #             self.credentials = Credentials.from_service_account_file(
+    #                 self.credentials_path, scopes=self.SCOPES
+    #             )
+    #         else:
+    #             import json
+    #             import tempfile
 
-                cred_json = os.getenv("GOOGLE_CREDENTIALS_JSON")
-                with tempfile.NamedTemporaryFile(
-                    mode="w", suffix=".json", delete=False
-                ) as f:
-                    f.write(cred_json)
-                    temp_path = f.name
-                self.credentials = Credentials.from_service_account_file(
-                    temp_path, scopes=self.SCOPES
-                )
-                os.remove(temp_path)
+    #             cred_json = os.getenv("GOOGLE_CREDENTIALS_JSON")
+    #             with tempfile.NamedTemporaryFile(
+    #                 mode="w", suffix=".json", delete=False
+    #             ) as f:
+    #                 f.write(cred_json)
+    #                 temp_path = f.name
+    #             self.credentials = Credentials.from_service_account_file(
+    #                 temp_path, scopes=self.SCOPES
+    #             )
+    #             os.remove(temp_path)
 
-            self.service = discovery.build(
-                "sheets", "v4", credentials=self.credentials
-            )
-            self._initialized = True
-            return True
-        except Exception as e:
-            logger.error("Ошибка инициализации клиента Google Sheets: %s", e)
-            return False
+    #         self.service = discovery.build(
+    #             "sheets", "v4", credentials=self.credentials
+    #         )
+    #         self._initialized = True
+    #         return True
+    #     except Exception as e:
+    #         logger.error("Ошибка инициализации клиента Google Sheets: %s", e)
+    #         return False
 
     def get_range(
         self, spreadsheet_id: str, range_name: str
