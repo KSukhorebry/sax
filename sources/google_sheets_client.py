@@ -46,6 +46,7 @@ class GoogleSheetsClient:
                 import tempfile
 
                 cred_json = os.getenv("GOOGLE_CREDENTIALS_JSON", "servuce_account.json")
+                logger.INFO(cred_json)
                 with tempfile.NamedTemporaryFile(
                     mode="w", suffix=".json", delete=False
                 ) as f:
