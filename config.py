@@ -24,7 +24,7 @@ class Config:
     # Путь к файлу service account JSON
     GOOGLE_CREDENTIALS_PATH: Optional[str] = os.getenv("GOOGLE_CREDENTIALS_PATH")
     # Или JSON строка напрямую в переменной окружения
-    GOOGLE_CREDENTIALS_JSON: Optional[str] = os.getenv("GOOGLE_CREDENTIALS_JSON", "servuce_account.json")
+    GOOGLE_CREDENTIALS_JSON: Optional[str] = os.getenv("GOOGLE_CREDENTIALS_JSON", "service_account.json")
     # ID таблицы для получения дополнительных данных
     GOOGLE_SPREADSHEET_ID: Optional[str] = os.getenv("GOOGLE_SPREADSHEET_ID", "1se9L4vAhbVQKwafj8QH3mjIYlqjCJmpgXsGWN6cU9cg")
     # Диапазон ячеек для чтения (формат A1)
