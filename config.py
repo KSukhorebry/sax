@@ -22,7 +22,7 @@ class Config:
     
     # ==================== Google Sheets ====================
     # Путь к файлу service account JSON
-    GOOGLE_CREDENTIALS_PATH: Optional[str] = os.getenv("GOOGLE_CREDENTIALS_PATH", "service_account.json")
+    GOOGLE_CREDENTIALS_PATH: Optional[str] = os.getenv("GOOGLE_CREDENTIALS_PATH")
     # Или JSON строка напрямую в переменной окружения
     GOOGLE_CREDENTIALS_JSON: Optional[str] = os.getenv("GOOGLE_CREDENTIALS_JSON")
     # ID таблицы для получения дополнительных данных
