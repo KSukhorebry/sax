@@ -54,6 +54,7 @@ class GoogleSheetsClient:
                     f.write(cred_json)
                     temp_path = f.name
                 logger.info(3)
+                logger.info(temp_path)
                 self.credentials = Credentials.from_service_account_file(
                     temp_path, scopes=self.SCOPES
                 )
