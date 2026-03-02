@@ -45,6 +45,7 @@ class GoogleSheetsClient:
                 import json
                 import tempfile
 
+                logger.info(1)
                 cred_json = os.getenv("GOOGLE_CREDENTIALS_JSON", "service_account.json")
                 with tempfile.NamedTemporaryFile(
                     mode="w", suffix=".json", delete=False
@@ -59,6 +60,7 @@ class GoogleSheetsClient:
             self.service = discovery.build(
                 "sheets", "v4", credentials=self.credentials
             )
+            logger.info(2)
             self._initialized = True
             return True
         except Exception as e:
