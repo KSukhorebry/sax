@@ -55,6 +55,7 @@ class GoogleSheetsClient:
                     temp_path = f.name
                 logger.info(3)
                 logger.info(temp_path)
+                logger.info(Credentials)
                 self.credentials = Credentials.from_service_account_file(
                     temp_path, scopes=self.SCOPES
                 )
@@ -70,7 +71,7 @@ class GoogleSheetsClient:
             return True
         except Exception as e:
             logger.error("Ошибка инициализации клиента Google Sheets: %s", e)
-            return False
+            # return False
 
     def get_range(
         self, spreadsheet_id: str, range_name: str
