@@ -46,16 +46,16 @@ class GoogleSheetsClient:
                 import tempfile
 
                 cred_json = os.getenv("GOOGLE_CREDENTIALS_JSON", "service_account.json")
-                with tempfile.NamedTemporaryFile(
-                    mode="w", suffix=".json", delete=False
-                ) as f:
-                    logger.info(cred_json)
-                    f.write(json.loads(cred_json))
-                    temp_path = f.name
+                with open(cred_json, "r") as cj:
+                    with tempfile.NamedTemporaryFile(
+                        mode="w", suffix=".json", delete=False
+                    ) as f:
+                        f.write(json.loads(cj))
+                        temp_path = f.name
 
-                self.credentials = Credentials.from_service_account_file(
-                    temp_path, scopes=self.SCOPES
-                )
+                    self.credentials = Credentials.from_service_account_file(
+                        temp_path, scopes=self.SCOPES
+                    )
                 os.remove(temp_path)
 
             self.service = discovery.build(
