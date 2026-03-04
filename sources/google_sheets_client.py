@@ -49,6 +49,7 @@ class GoogleSheetsClient:
                 with tempfile.NamedTemporaryFile(
                     mode="w", suffix=".json", delete=False
                 ) as f:
+                    logger.info(cred_json)
                     f.write(json.loads(cred_json))
                     temp_path = f.name
 
