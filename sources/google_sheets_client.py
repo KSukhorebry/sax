@@ -44,7 +44,7 @@ class GoogleSheetsClient:
             else:
                 import json
             
-                cred_json = os.getenv("GOOGLE_CREDENTIALS_JSON")
+                cred_json = os.getenv("GOOGLE_CREDENTIALS_JSON", "service_account.json")
                 
                 if not cred_json:
                     logger.error("GOOGLE_CREDENTIALS_JSON пуст")
