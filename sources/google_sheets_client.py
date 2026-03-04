@@ -43,25 +43,24 @@ class GoogleSheetsClient:
                 )
             else:
                 import json
-                import tempfile
-
-                logger.info(1)
-                cred_json = os.getenv("GOOGLE_CREDENTIALS_JSON", "service_account.json")
-                logger.info(2)
-                with tempfile.NamedTemporaryFile(
-                    mode="w", suffix=".json", delete=False
-                ) as f:
-                    f.write(cred_json)
-                    temp_path = f.name
-                logger.info(3)
-                logger.info(temp_path)
-                logger.info(Credentials)
-                self.credentials = Credentials.from_service_account_file(
-                    temp_path, scopes=self.SCOPES
+            
+                cred_json = os.getenv("GOOGLE_CREDENTIALS_JSON")
+                
+                if not cred_json:
+                    logger.error("GOOGLE_CREDENTIALS_JSON пуст")
+                    return False
+                
+                # Парсим JSON строку в словарь
+                try:
+                    cred_info = json.loads(cred_json)
+                except json.JSONDecodeError as e:
+                    logger.error("GOOGLE_CREDENTIALS_JSON содержит некорректный JSON: %s", e)
+                    return False
+                
+                # Используем from_service_account_info вместо from_service_account_file
+                self.credentials = Credentials.from_service_account_info(
+                    cred_info, scopes=self.SCOPES
                 )
-                logger.info(4)
-                os.remove(temp_path)
-                logger.info(5)
 
             self.service = discovery.build(
                 "sheets", "v4", credentials=self.credentials
