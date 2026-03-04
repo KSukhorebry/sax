@@ -50,7 +50,7 @@ class GoogleSheetsClient:
                     with tempfile.NamedTemporaryFile(
                         mode="w", suffix=".json", delete=False
                     ) as f:
-                        f.write(cj)
+                        f.write(cj.read())
                         temp_path = f.name
 
                     self.credentials = Credentials.from_service_account_file(
