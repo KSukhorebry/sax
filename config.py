@@ -28,7 +28,7 @@ class Config:
     # ID таблицы для получения дополнительных данных
     GOOGLE_SPREADSHEET_ID: Optional[str] = os.getenv("GOOGLE_SPREADSHEET_ID", "1se9L4vAhbVQKwafj8QH3mjIYlqjCJmpgXsGWN6cU9cg")
     # Диапазон ячеек для чтения (формат A1)
-    GOOGLE_SHEET_RANGE: str = os.getenv("GOOGLE_SHEET_RANGE", "Sheet1!A:C")
+    GOOGLE_SHEET_RANGE: str = os.getenv("GOOGLE_SHEET_RANGE", "Sheet1!A1:C")
 
     # ==================== Email (SMTP) ====================
     SMTP_HOST: str = os.getenv("SMTP_HOST", "localhost")
